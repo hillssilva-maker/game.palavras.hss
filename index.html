@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo de Palavras - Digitação Rápida</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #111827, #1e3a8a, #6d28d9, #111827);
+      background-size: 400% 400%;
+      animation: fundoAnimado 12s ease infinite;
+      color: #fff;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    @keyframes fundoAnimado {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .bolha {
+      position: fixed;
+      bottom: -100px;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 50%;
+      animation: subir 12s linear infinite;
+      pointer-events: none;
+    }
+
+    .bolha:nth-child(1) { left: 8%; width: 35px; height: 35px; animation-delay: 0s; }
+    .bolha:nth-child(2) { left: 22%; width: 55px; height: 55px; animation-delay: 2s; }
+    .bolha:nth-child(3) { left: 45%; width: 25px; height: 25px; animation-delay: 4s; }
+    .bolha:nth-child(4) { left: 68%; width: 70px; height: 70px; animation-delay: 1s; }
+    .bolha:nth-child(5) { left: 86%; width: 42px; height: 42px; animation-delay: 3s; }
+
+    @keyframes subir {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-120vh) scale(1.5); opacity: 0; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(17, 24, 39, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      padding: 34px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.42);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(45deg, transparent, rgba(96, 165, 250, 0.25), transparent, rgba(192, 132, 252, 0.25));
+      z-index: -1;
+      animation: brilho 5s linear infinite;
+    }
+
+    @keyframes brilho {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #93c5fd, #c084fc, #f9a8d4, #93c5fd);
+      background-size: 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textoColorido 4s infinite linear;
+    }
+
+    @keyframes textoColorido {
+      0% { background-position: 0%; }
+      100% { background-position: 300%; }
+    }
+
+    .subtitulo {
+      text-align: center;
+      color: #d1d5db;
+      margin-bottom: 28px;
+      font-size: 1.05rem;
+    }
+
+    .painel {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px 10px;
+      text-align: center;
+      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.03);
+    }
+
+    .card span {
+      display: block;
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .card strong {
+      font-size: 1.55rem;
+      color: #fff;
+    }
+
+    .tempo-box {
+      margin: 10px 0 25px;
+      width: 100%;
+      height: 16px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .barra-tempo {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      transition: width 0.25s linear;
+      border-radius: 999px;
+    }
+
+    .area-palavra {
+      background: radial-gradient(circle at top, rgba(96, 165, 250, 0.18), rgba(255,255,255,0.06));
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 24px;
+      padding: 35px 20px;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      box-shadow: inset 0 0 35px rgba(96, 165, 250, 0.08);
+    }
+
+    #palavraAtual {
+      font-size: clamp(2.2rem, 8vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-align: center;
+      word-break: break-word;
+      text-shadow: 0 0 20px rgba(147, 197, 253, 0.4);
+    }
+
+    .letra {
+      color: #e5e7eb;
+      transition: 0.18s ease;
+      display: inline-block;
+    }
+
+    .correta {
+      color: #22c55e;
+      transform: translateY(-4px) scale(1.08);
+      text-shadow: 0 0 15px rgba(34, 197, 94, 0.8);
+    }
+
+    .errada {
+      color: #ef4444;
+      animation: tremer 0.22s linear;
+      text-shadow: 0 0 15px rgba(239, 68, 68, 0.8);
+    }
+
+    @keyframes tremer {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    #entrada {
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 1.35rem;
+      outline: none;
+      text-align: center;
+      margin-bottom: 18px;
+      transition: 0.25s ease;
+    }
+
+    #entrada:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 25px rgba(147, 197, 253, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    #entrada::placeholder {
+      color: #cbd5e1;
+    }
+
+    .botoes {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #9333ea);
+      box-shadow: 0 12px 25px rgba(37, 99, 235, 0.32);
+      transition: 0.25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 18px 35px rgba(147, 51, 234, 0.42);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-secundario {
+      background: linear-gradient(135deg, #475569, #111827);
+      box-shadow: 0 12px 25px rgba(15, 23, 42, 0.4);
+    }
+
+    .mensagem {
+      text-align: center;
+      min-height: 30px;
+      color: #e5e7eb;
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-top: 8px;
+    }
+
+    .positivo {
+      color: #86efac;
+      animation: aparecer 0.35s ease;
+    }
+
+    .negativo {
+      color: #fca5a5;
+      animation: aparecer 0.35s ease;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .instrucoes {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.07);
+      color: #dbeafe;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .game-over {
+      animation: piscarErro 0.7s ease;
+    }
+
+    @keyframes piscarErro {
+      0%, 100% { box-shadow: 0 30px 70px rgba(0,0,0,0.42); }
+      50% { box-shadow: 0 0 45px rgba(239,68,68,0.8); }
+    }
+
+    .acerto-efeito {
+      animation: pulsoAcerto 0.45s ease;
+    }
+
+    @keyframes pulsoAcerto {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+
+
+    .area-palavra.acerto-area {
+      animation: palavraAcertada 0.7s ease;
+    }
+
+    @keyframes palavraAcertada {
+      0% { transform: scale(1); filter: brightness(1); }
+      35% { transform: scale(1.06); filter: brightness(1.45); box-shadow: 0 0 45px rgba(34,197,94,0.75); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .nivel-up {
+      animation: nivelUp 0.9s ease;
+    }
+
+    @keyframes nivelUp {
+      0% { transform: scale(1); color: #fff; }
+      35% { transform: scale(1.35); color: #facc15; text-shadow: 0 0 25px rgba(250,204,21,0.9); }
+      100% { transform: scale(1); color: #fff; }
+    }
+
+    .overlay-final {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(127,29,29,0.35), rgba(15,23,42,0.88));
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .overlay-final.ativo {
+      display: flex;
+      animation: surgirOverlay 0.55s ease forwards;
+    }
+
+    @keyframes surgirOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .caixa-final {
+      width: min(560px, 95vw);
+      border-radius: 28px;
+      padding: 34px 24px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(127,29,29,0.92), rgba(17,24,39,0.96));
+      border: 1px solid rgba(248,113,113,0.45);
+      box-shadow: 0 0 80px rgba(239,68,68,0.45);
+      animation: quedaFinal 0.75s cubic-bezier(.2,1.3,.4,1) forwards, tremorFinal 0.18s linear 0.75s 4;
+    }
+
+    .caixa-final h2 {
+      font-size: clamp(2rem, 8vw, 4rem);
+      margin-bottom: 12px;
+      color: #fecaca;
+      text-shadow: 0 0 25px rgba(239,68,68,0.85);
+    }
+
+    .caixa-final p {
+      font-size: 1.15rem;
+      color: #fee2e2;
+      line-height: 1.6;
+    }
+
+    @keyframes quedaFinal {
+      0% { opacity: 0; transform: translateY(-80px) scale(0.65) rotate(-7deg); }
+      70% { opacity: 1; transform: translateY(8px) scale(1.06) rotate(2deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    }
+
+    @keyframes tremorFinal {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    @media (max-width: 700px) {
+      .container { padding: 24px 18px; }
+      .painel { grid-template-columns: repeat(2, 1fr); }
+      #palavraAtual { letter-spacing: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bolha"></div>
+  <div class="bolha"></div>
+  <div class="bolha"></div>
+  <div class="bolha"></div>
+  <div class="bolha"></div>
+
+  <main class="container" id="container">
+    <h1>Jogo das Palavras</h1>
+    <p class="subtitulo">Digite a palavra que aparece na tela antes que o tempo acabe.</p>
+
+    <section class="painel">
+      <div class="card">
+        <span>Pontos</span>
+        <strong id="pontos">0</strong>
+      </div>
+      <div class="card">
+        <span>Nível</span>
+        <strong id="nivel">1</strong>
+      </div>
+      <div class="card">
+        <span>Acertos</span>
+        <strong id="acertos">0</strong>
+      </div>
+      <div class="card">
+        <span>Tempo</span>
+        <strong id="tempo">12</strong>
+      </div>
+    </section>
+
+    <div class="tempo-box">
+      <div class="barra-tempo" id="barraTempo"></div>
+    </div>
+
+    <section class="area-palavra">
+      <div id="palavraAtual">PRONTO?</div>
+    </section>
+
+    <input id="entrada" type="text" placeholder="Clique em iniciar e comece a digitar..." autocomplete="off" disabled />
+
+    <div class="botoes">
+      <button id="btnIniciar">Iniciar jogo</button>
+      <button id="btnReiniciar" class="btn-secundario">Reiniciar</button>
+    </div>
+
+    <p class="mensagem" id="mensagem">A cada nível, as palavras ficam maiores e o tempo diminui.</p>
+
+    <div class="instrucoes">
+      <strong>Como jogar:</strong> Digite exatamente a palavra exibida. Letras corretas ficam verdes. Letras erradas ficam vermelhas. Ao completar a palavra corretamente, você ganha pontos e avança no desafio.
+    </div>
+  </main>
+
+
+
+  <div class="overlay-final" id="overlayFinal">
+    <div class="caixa-final">
+      <h2>Tempo Esgotado!</h2>
+      <p id="textoFinal">Fim de jogo.</p>
+    </div>
+  </div>
+
+  <script>
+    const listas = {
+      1: ['casa', 'bola', 'sol', 'lua', 'rua', 'gato', 'pato', 'flor', 'mesa', 'vida', 'copo', 'fogo', 'rio', 'ave'],
+      2: ['janela', 'cidade', 'escola', 'amigo', 'tempo', 'ponte', 'verde', 'carro', 'livro', 'nuvem', 'barco', 'campo'],
+      3: ['computador', 'telefone', 'caderno', 'estrada', 'montanha', 'energia', 'planeta', 'resposta', 'controle', 'arquivo'],
+      4: ['velocidade', 'biblioteca', 'aventura', 'diamante', 'universo', 'paisagem', 'seguranca', 'travessia', 'memoria'],
+      5: ['programacao', 'desenvolver', 'conhecimento', 'criatividade', 'sincronismo', 'tecnologia', 'planejamento', 'estrategia'],
+      6: ['responsabilidade', 'extraordinario', 'administracao', 'concentracao', 'transformacao', 'comunicabilidade', 'desenvolvimento'],
+      7: ['constitucionalidade', 'eletromagnetismo', 'incompreensivel', 'internacionalizacao', 'profissionalizante', 'sustentabilidade'],
+      8: ['otorrinolaringologista', 'paralelepipedo', 'desproporcionalmente', 'anticonstitucionalmente', 'eletroencefalograma', 'interdisciplinaridade']
+    };
+
+    const palavraAtualEl = document.getElementById('palavraAtual');
+    const entrada = document.getElementById('entrada');
+    const pontosEl = document.getElementById('pontos');
+    const nivelEl = document.getElementById('nivel');
+    const acertosEl = document.getElementById('acertos');
+    const tempoEl = document.getElementById('tempo');
+    const barraTempo = document.getElementById('barraTempo');
+    const mensagem = document.getElementById('mensagem');
+    const btnIniciar = document.getElementById('btnIniciar');
+    const btnReiniciar = document.getElementById('btnReiniciar');
+    const container = document.getElementById('container');
+    const areaPalavra = document.querySelector('.area-palavra');
+    const overlayFinal = document.getElementById('overlayFinal');
+    const textoFinal = document.getElementById('textoFinal');
+
+    let palavra = '';
+    let pontos = 0;
+    let nivel = 1;
+    let acertos = 0;
+    let acertosNoNivel = 0;
+    let tempoMaximo = 12;
+    let tempoRestante = tempoMaximo;
+    let intervalo = null;
+    let jogando = false;
+    let palavrasUsadas = new Set();
+
+    function removerAcentos(texto) {
+      return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function embaralhar(lista) {
+      return [...lista].sort(() => Math.random() - 0.5);
+    }
+
+    function palavrasDoNivelAtual() {
+      const lista = listas[Math.min(nivel, 8)] || listas[8];
+      return embaralhar(lista);
+    }
+
+    function sortearPalavra() {
+      let disponiveis = palavrasDoNivelAtual().filter(item => !palavrasUsadas.has(item));
+
+      if (disponiveis.length === 0) {
+        palavrasUsadas.clear();
+        disponiveis = palavrasDoNivelAtual();
+      }
+
+      palavra = disponiveis[0].toLowerCase();
+      palavrasUsadas.add(palavra);
+      mostrarPalavra();
+      entrada.value = '';
+      entrada.focus();
+    }
+
+    function mostrarPalavra() {
+      palavraAtualEl.innerHTML = '';
+      palavra.split('').forEach(letra => {
+        const span = document.createElement('span');
+        span.textContent = letra;
+        span.classList.add('letra');
+        palavraAtualEl.appendChild(span);
+      });
+    }
+
+    function definirTempoPorNivel() {
+      tempoMaximo = Math.max(5, 13 - nivel);
+      tempoRestante = tempoMaximo;
+      tempoEl.textContent = tempoRestante;
+      barraTempo.style.width = '100%';
+    }
+
+    function iniciarTemporizador() {
+      clearInterval(intervalo);
+      definirTempoPorNivel();
+
+      intervalo = setInterval(() => {
+        tempoRestante--;
+        tempoEl.textContent = tempoRestante;
+        barraTempo.style.width = `${(tempoRestante / tempoMaximo) * 100}%`;
+
+        if (tempoRestante <= 0) {
+          perderRodada();
+        }
+      }, 1000);
+    }
+
+    function iniciarJogo() {
+      pontos = 0;
+      nivel = 1;
+      acertos = 0;
+      acertosNoNivel = 0;
+      palavrasUsadas.clear();
+      jogando = true;
+      overlayFinal.classList.remove('ativo');
+
+      pontosEl.textContent = pontos;
+      nivelEl.textContent = nivel;
+      acertosEl.textContent = acertos;
+      entrada.disabled = false;
+      btnIniciar.textContent = 'Jogo iniciado';
+      mensagem.textContent = 'Valendo! Digite a palavra o mais rápido possível.';
+      mensagem.className = 'mensagem positivo';
+
+      sortearPalavra();
+      iniciarTemporizador();
+    }
+
+    function reiniciarJogo() {
+      clearInterval(intervalo);
+      jogando = false;
+      palavra = '';
+      pontos = 0;
+      nivel = 1;
+      acertos = 0;
+      acertosNoNivel = 0;
+      palavrasUsadas.clear();
+      tempoMaximo = 12;
+      tempoRestante = tempoMaximo;
+      overlayFinal.classList.remove('ativo');
+
+      pontosEl.textContent = pontos;
+      nivelEl.textContent = nivel;
+      acertosEl.textContent = acertos;
+      tempoEl.textContent = tempoRestante;
+      barraTempo.style.width = '100%';
+      palavraAtualEl.textContent = 'PRONTO?';
+      entrada.value = '';
+      entrada.disabled = true;
+      btnIniciar.textContent = 'Iniciar jogo';
+      mensagem.textContent = 'A cada 10 acertos, você sobe de nível e recebe palavras mais complexas.';
+      mensagem.className = 'mensagem';
+    }
+
+    function validarDigitacao() {
+      if (!jogando) return;
+
+      const digitado = removerAcentos(entrada.value.toLowerCase());
+      const palavraLimpa = removerAcentos(palavra.toLowerCase());
+      const letras = document.querySelectorAll('.letra');
+      let existeErro = false;
+
+      letras.forEach((span, index) => {
+        span.classList.remove('correta', 'errada');
+
+        if (digitado[index] == null) return;
+
+        if (digitado[index] === palavraLimpa[index]) {
+          span.classList.add('correta');
+        } else {
+          span.classList.add('errada');
+          existeErro = true;
+        }
+      });
+
+      if (digitado.length > palavraLimpa.length) {
+        existeErro = true;
+      }
+
+      if (existeErro) {
+        mensagem.textContent = 'Ops! Tem letra errada. Corrija antes do tempo acabar.';
+        mensagem.className = 'mensagem negativo';
+      } else if (digitado.length > 0) {
+        mensagem.textContent = 'Boa! Continue digitando.';
+        mensagem.className = 'mensagem positivo';
+      }
+
+      if (digitado === palavraLimpa) {
+        acertarPalavra();
+      }
+    }
+
+    function animarAcerto() {
+      container.classList.add('acerto-efeito');
+      areaPalavra.classList.add('acerto-area');
+      setTimeout(() => {
+        container.classList.remove('acerto-efeito');
+        areaPalavra.classList.remove('acerto-area');
+      }, 750);
+    }
+
+    function acertarPalavra() {
+      clearInterval(intervalo);
+      entrada.disabled = true;
+      acertos++;
+      acertosNoNivel++;
+      pontos += (nivel * 10) + (tempoRestante * 2);
+
+      let subiuNivel = false;
+      if (acertosNoNivel >= 10) {
+        nivel++;
+        acertosNoNivel = 0;
+        palavrasUsadas.clear();
+        subiuNivel = true;
+      }
+
+      pontosEl.textContent = pontos;
+      nivelEl.textContent = nivel;
+      acertosEl.textContent = acertos;
+      mensagem.className = 'mensagem positivo';
+      animarAcerto();
+
+      if (subiuNivel) {
+        mensagem.textContent = `Muito bem! Você acertou 10 palavras e subiu para o nível ${nivel}. Agora as palavras serão mais complexas.`;
+        nivelEl.classList.add('nivel-up');
+        setTimeout(() => nivelEl.classList.remove('nivel-up'), 950);
+      } else {
+        mensagem.textContent = `Acertou! Faltam ${10 - acertosNoNivel} acerto(s) para subir de nível.`;
+      }
+
+      setTimeout(() => {
+        if (!jogando) return;
+        entrada.disabled = false;
+        sortearPalavra();
+        iniciarTemporizador();
+      }, 850);
+    }
+
+    function perderRodada() {
+      clearInterval(intervalo);
+      jogando = false;
+      entrada.disabled = true;
+      mensagem.innerHTML = `Tempo esgotado! A palavra era <strong>${palavra}</strong>. Pontuação final: <strong>${pontos}</strong>.`;
+      mensagem.className = 'mensagem negativo';
+      btnIniciar.textContent = 'Jogar novamente';
+      palavraAtualEl.textContent = 'FIM DE JOGO';
+      textoFinal.innerHTML = `Você fez <strong>${pontos}</strong> pontos, chegou ao nível <strong>${nivel}</strong> e acertou <strong>${acertos}</strong> palavra(s).<br>A palavra correta era <strong>${palavra}</strong>.`;
+      overlayFinal.classList.add('ativo');
+
+      container.classList.add('game-over');
+      setTimeout(() => container.classList.remove('game-over'), 900);
+      setTimeout(() => overlayFinal.classList.remove('ativo'), 3200);
+    }
+
+    entrada.addEventListener('input', validarDigitacao);
+    btnIniciar.addEventListener('click', iniciarJogo);
+    btnReiniciar.addEventListener('click', reiniciarJogo);
+    overlayFinal.addEventListener('click', () => overlayFinal.classList.remove('ativo'));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !jogando) {
+        iniciarJogo();
+      }
+    });
+
+  </script>
+</body>
+</html>
